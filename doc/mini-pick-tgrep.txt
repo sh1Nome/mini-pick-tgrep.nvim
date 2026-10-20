@@ -1,0 +1,81 @@
+*mini-pick-tgrep*  Live tgrep search for mini.pick
+
+MIT License Copyright (c) 2026 sh1Nome
+
+  Introduction ................................ |mini-pick-tgrep-introduction|
+  Install .......................................... |mini-pick-tgrep-install|
+  Usage .............................................. |mini-pick-tgrep-usage|
+  setup() ........................................ |mini-pick-tgrep-api-setup|
+  pick() .......................................... |mini-pick-tgrep-api-pick|
+  resume() ...................................... |mini-pick-tgrep-api-resume|
+------------------------------------------------------------------------------
+                                                  *mini-pick-tgrep-introduction*
+Search with microsoft/tgrep from mini.pick, with live results, refinement,
+and resume.
+
+Requirements:
+- mini.pick installed
+- microsoft/tgrep installed
+
+------------------------------------------------------------------------------
+                                                       *mini-pick-tgrep-install*
+Install with vim.pack or your preferred plugin manager:
+>lua
+  vim.pack.add({
+    "https://github.com/nvim-mini/mini.pick",
+    "https://github.com/sh1Nome/mini-pick-tgrep.nvim",
+  })
+  require("mini.pick").setup()
+<
+
+------------------------------------------------------------------------------
+                                                         *mini-pick-tgrep-usage*
+Configure the executable and add mappings in your Neovim configuration:
+>lua
+  local tgrep = require("mini-pick-tgrep")
+  tgrep.setup({ executable = "/path/to/tgrep" })
+  vim.keymap.set("n", "<leader>f", tgrep.pick)
+  vim.keymap.set("n", "<leader>r", tgrep.resume)
+<
+Standard mini.pick mappings apply. Refinement filters the current results.
+
+------------------------------------------------------------------------------
+                                                     *mini-pick-tgrep-api-setup*
+                             `tgrep.setup`({opts})
+Set the tgrep executable. Required before pick() or resume().
+Repeated calls update the path without duplicating events.
+
+Parameters ~
+{opts} `(table)` Configuration with an `executable` path to an executable file.
+Usage ~
+>lua
+  require("mini-pick-tgrep").setup({ executable = "/path/to/tgrep" })
+<
+
+------------------------------------------------------------------------------
+                                                      *mini-pick-tgrep-api-pick*
+                                 `tgrep.pick`()
+Start live search in the current working directory.
+
+Replaces an active picker and stops tgrep processes when the picker closes.
+
+Usage ~
+>lua
+  require("mini-pick-tgrep").pick()
+<
+
+------------------------------------------------------------------------------
+                                                    *mini-pick-tgrep-api-resume*
+                                `tgrep.resume`()
+Resume the most recent picker.
+
+Restores tgrep's directory and query, or saved results after refinement.
+For other sources, calls MiniPick.builtin.resume().
+
+Usage ~
+>lua
+  require("mini-pick-tgrep").resume()
+<
+
+
+ vim:tw=78:ts=8:noet:ft=help:norl:
