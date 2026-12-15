@@ -225,6 +225,19 @@ local function search_tgrep(state, query)
 	state.search_process = process
 end
 
+local function is_tgrep_server_running(state)
+	local info = vim.uv.fs_stat(vim.fs.joinpath(state.cwd, ".tgrep", "serve.json"))
+	if not info or info.type ~= "file" then
+		return false
+	end
+
+	local ok, result = pcall(function()
+		return vim.system({ state.executable, "status", "." }, { cwd = state.cwd, timeout = 200 }):wait()
+	end)
+	-- Status also exits successfully when it only finds an on-disk index.
+	return ok and result.code == 0 and result.stdout:find("^Server status for ") ~= nil
+end
+
 local function start_tgrep_server(state)
 	local ok, server_or_error = pcall(function()
 		return vim.system(
@@ -270,12 +283,14 @@ local function start_tgrep_picker(resume_state)
 	end
 	state.match = match
 
-	local server, server_error = start_tgrep_server(state)
-	if not server then
-		vim.notify(("Failed to start tgrep server: %s"):format(server_error or "unknown error"), vim.log.levels.ERROR)
-		return
+	if not is_tgrep_server_running(state) then
+		local server, server_error = start_tgrep_server(state)
+		if not server then
+			vim.notify(("Failed to start tgrep server: %s"):format(server_error), vim.log.levels.ERROR)
+			return
+		end
+		state.server = server
 	end
-	state.server = server
 	install_tgrep_lifecycle(state)
 	last_picker_was_tgrep = true
 	if resume_state then
@@ -358,7 +373,8 @@ end
 
 --- Start live search in the current working directory.
 ---
---- Replaces an active picker and stops tgrep processes when the picker closes.
+--- Replaces an active picker and reuses a running tgrep server when available.
+--- Stops the search process and any server started by this picker on close.
 ---
 ---@usage >lua
 ---   require("mini-pick-tgrep").pick()

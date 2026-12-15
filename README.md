@@ -29,7 +29,8 @@ vim.keymap.set("n", "<leader>r", tgrep.resume)
 ```
 
 `setup()` requires a path to the tgrep executable. Searches use the
-current working directory. Each picker starts its own tgrep server and stops its processes on exit. Use `resume()` to
-restore tgrep searches; other pickers use mini.pick's built-in resume.
+current working directory. The picker reuses a running tgrep server or starts
+one if needed. On close it stops the search process and any server it started.
+Use `resume()` to restore tgrep searches; other pickers use mini.pick's built-in resume.
 
 See `:help mini-pick-tgrep` for details. Licensed under MIT.

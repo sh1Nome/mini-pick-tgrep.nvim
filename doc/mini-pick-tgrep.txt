@@ -57,7 +57,8 @@ Usage ~
                                  `tgrep.pick`()
 Start live search in the current working directory.
 
-Replaces an active picker and stops tgrep processes when the picker closes.
+Replaces an active picker and reuses a running tgrep server when available.
+Stops the search process and any server started by this picker on close.
 
 Usage ~
 >lua
